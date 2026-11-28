@@ -2,7 +2,7 @@
 
 This repository can be ordered through the **OpenShift Field Sourced Content (FSC)** catalog item. FSC deploys the application from `deploy/rhdp/` and a Showroom lab guide from the repository root. The layout follows [field-sourced-content-template PR #5](https://github.com/rhpds/field-sourced-content-template/pull/5).
 
-> **Status:** the application settings used by this installer were verified with a direct `make deploy` on OpenShift 4.22.13 (Network only, mocks, a self-hosted model). The installer Job under Argo CD and an RHDP order are **not yet verified**. See [Verification](#verification).
+> **Status:** verified on OpenShift 4.22.13 with an FSC-style Argo CD `Application` (Network only, mocks, a self-hosted model): install, second sync, and recovery from a forced kill during a Helm upgrade. **An RHDP order and Showroom are not yet verified.** See [Verification](#verification). Demo decisions can vary between runs with a small model.
 
 RHDP supports cluster provisioning and some core workloads. The automation in this repository is the maintainers' responsibility.
 
