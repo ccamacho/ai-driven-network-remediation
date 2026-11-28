@@ -12,6 +12,9 @@ errors as a warning in the order details.
 {{- if .Values.multi_user }}
 {{- fail "Shared (multi-user) clusters are not supported: the quickstart uses fixed namespaces and cluster-scoped RBAC. Order the Dedicated item." }}
 {{- end }}
+{{- if lt (int .Values.installer.activeDeadlineSeconds) (add (int .Values.installer.prerequisiteTimeoutSeconds) 1800 | int) }}
+{{- fail "installer.activeDeadlineSeconds must be at least installer.prerequisiteTimeoutSeconds + 1800." }}
+{{- end }}
 {{- if .Values.litemaas.enabled }}
 {{- if not (and .Values.litemaas.apiUrl .Values.litemaas.apiKey .Values.litemaas.model) }}
 {{- fail "litemaas.enabled is true but apiUrl, apiKey or model is empty." }}

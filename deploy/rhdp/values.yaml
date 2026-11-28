@@ -46,6 +46,13 @@ app:
   # Require an OpenShift login on the dashboards. Their demo buttons trigger
   # workflows, so keep this on for RHDP.
   frontendAuth: true
+  # Storage class for Kafka. Empty uses the cluster's default class.
+  kafkaStorageClass: ""
+  # Application image registry and tag. Empty keeps the Makefile defaults.
+  # The default tag is rebuilt on every push to main, so for events point these
+  # at a tag that is never overwritten.
+  imageRegistry: ""
+  imageVersion: ""
 
 openshiftAI:
   # Set the DataScienceCluster llamastackoperator component to Managed.
@@ -64,6 +71,9 @@ installer:
     sha256: ee88b3c851ae6466a3de507f7be73fe94d54cbf2987cbaa3d1a3832ea331f2cd
   # How long to wait for the OpenShift AI operator to provide Llama Stack.
   prerequisiteTimeoutSeconds: 1800
-  # Limit for each Job attempt, including that wait.
-  activeDeadlineSeconds: 3600
+  # Limit for the whole Job, shared by all attempts. The default leaves room for
+  # three attempts that each use the full prerequisite wait. It must exceed
+  # prerequisiteTimeoutSeconds by at least 1800 so the deployment can finish.
+  activeDeadlineSeconds: 7200
+  # Retries after the first attempt.
   backoffLimit: 2

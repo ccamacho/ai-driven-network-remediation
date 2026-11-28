@@ -5,7 +5,7 @@ Locate the controls and check dependencies before triggering an incident.
 
 == Exercise 1: Check the dashboards
 
-. In the *Network dashboard*, locate *Demo Mode* and *Incident Timeline*. Open the *Integration Status Matrix* and check the Kubernetes (MCP OpenShift), Kafka, AAP, and ServiceNow entries. Ask *NOC Chat*: `MCP health status across all integrations`.
+. In the *Network dashboard*, locate *Demo Mode* and *Incident Timeline*. Open the *Integration Status Matrix* and check the Kubernetes (MCP OpenShift), Kafka, AAP, and ServiceNow entries. Ask *NOC Chat*: `MCP health status across all integrations`. If an answer says a playbook ran or repaired something, remember that automation here is simulated.
 +
 .Example Integration Status Matrix from another environment. Your entries and counts can differ.
 image::network-integration-matrix.png[Network Integration Status Matrix showing integration status and HTTP responses,link=self,window=blank]

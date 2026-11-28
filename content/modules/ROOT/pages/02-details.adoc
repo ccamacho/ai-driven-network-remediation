@@ -37,6 +37,9 @@ You sign in as a cluster administrator, but the exercises only require you to vi
 |ServiceNow |*Simulated.* A mock stores tickets in memory.
 |===
 
+The Network dashboard chat is not told that automation is simulated.
+Its instructions describe AAP job execution, so its answers might present a simulated job as a real repair.
+
 A *successful* or *Remediated* result therefore shows the path the workflow took. It does not show that anything was repaired.
 
 == Exercise: Sign in and locate the dashboards

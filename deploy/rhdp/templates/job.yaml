@@ -40,6 +40,12 @@ spec:
               value: {{ .Values.app.edgeNamespace | quote }}
             - name: APP_FRONTEND_AUTH
               value: {{ .Values.app.frontendAuth | quote }}
+            - name: KAFKA_STORAGE_CLASS
+              value: {{ .Values.app.kafkaStorageClass | quote }}
+            - name: APP_IMAGE_REGISTRY
+              value: {{ .Values.app.imageRegistry | quote }}
+            - name: APP_IMAGE_VERSION
+              value: {{ .Values.app.imageVersion | quote }}
             - name: RAN_DETECT_URL
               value: {{ .Values.ran.detectUrl | quote }}
             - name: RAN_CLASSIFY_URL
