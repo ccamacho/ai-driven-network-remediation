@@ -20,13 +20,12 @@ metadata:
     argocd.argoproj.io/sync-wave: "1"
 ---
 # cluster-admin because `make deploy` creates namespaces, ClusterRoles and
-# ClusterRoleBindings (including grants the installer must itself hold) and
-# patches the DataScienceCluster. Intended for disposable, dedicated RHDP
+# ClusterRoleBindings (including grants the installer must itself hold). Intended for disposable, dedicated RHDP
 # clusters only.
 apiVersion: rbac.authorization.k8s.io/v1
 kind: ClusterRoleBinding
 metadata:
-  name: adnr-installer-cluster-admin
+  name: {{ .Values.app.clusterResourcePrefix }}adnr-installer-cluster-admin
   labels:
     {{- include "adnr-rhdp.labels" . | nindent 4 }}
   annotations:

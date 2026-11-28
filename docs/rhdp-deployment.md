@@ -2,7 +2,7 @@
 
 This repository can be ordered through the **OpenShift Field Sourced Content (FSC)** catalog item. FSC deploys the application from `deploy/rhdp/` and a Showroom lab guide from the repository root. The layout follows [field-sourced-content-template PR #5](https://github.com/rhpds/field-sourced-content-template/pull/5).
 
-> **Status: not yet verified on a live RHDP order.** See [Verification](#verification).
+> **Status:** the application settings used by this installer were verified with a direct `make deploy` on OpenShift 4.22.13 (Network only, mocks, a self-hosted model). The installer Job under Argo CD and an RHDP order are **not yet verified**. See [Verification](#verification).
 
 RHDP supports cluster provisioning and some core workloads. The automation in this repository is the maintainers' responsibility.
 
@@ -15,11 +15,9 @@ RHDP supports cluster provisioning and some core workloads. The automation in th
 | Revision | A tag or full commit SHA for events; a branch while developing |
 | Path | `deploy/rhdp` |
 | Deploy Showroom? | Checked |
-| Prerequisites | Red Hat OpenShift AI **3.4 or 3.5** with a `DataScienceCluster`, a default storage class, and a MaaS language model |
+| Prerequisites | A default storage class and a MaaS language model. OpenShift AI and the Llama Stack operator are **not** required. |
 
-The chart does not install OpenShift AI. If the order form cannot provide it, install the operator and create a `DataScienceCluster` after provisioning. The installer enables the Llama Stack component and waits up to 30 minutes per attempt. The whole Job, including up to two retries, is limited to two hours.
-
-**OpenShift AI 3.6 and later are not supported.** They replace the Llama Stack operator with OGX, and the quickstart needs `LlamaStackDistribution`. On a 3.6 cluster, a server-side dry run showed the `v3` API ignoring the installer's patch and the `v2` webhook rejecting it. The installer detects this and fails immediately.
+Llama Stack runs as a plain `Deployment` (`llama-stack.managedByOperator=false`), so the installer does not touch any `DataScienceCluster`. The model endpoint must serve `/v1/models`: the chart waits for it before starting Llama Stack. The chart's wait step puts the model token in the pod spec and skips certificate verification. The whole installer Job, including retries, is limited to 90 minutes.
 
 ## What gets deployed
 
@@ -39,7 +37,7 @@ Mocks are used because real AAP needs a licensed controller plus [manual project
 Argo CD renders `deploy/rhdp`, which creates the `adnr-installer` Job. The Job:
 
 1. Downloads pinned, checksum-verified `oc` and `helm` clients.
-2. Waits for the `LlamaStackDistribution` API, and checks for a default storage class.
+2. Checks for a default storage class.
 3. Clones the ordered repository and revision.
 4. Clears any Helm release that an interrupted attempt left pending, by deleting only that revision's record.
 5. Runs `make deploy` with a single cluster, mocks, and a Helm-installed edge chart.
@@ -71,7 +69,7 @@ The FSC role accepts extra Helm values, but we have not confirmed that the order
 
 ## Open questions for `#forum-demo-field-sourced-content`
 
-1. Can the order provide OpenShift AI, and which version? The quickstart expects OpenShift 4.21+ and OpenShift AI 3.4+.
+1. Which OpenShift version do orders get? The quickstart documents 4.21+. A direct install worked on OpenShift 4.22.13.
 2. How is MaaS access enabled, and does the provided model support what the Network agent needs?
 3. Can an order pass extra Helm values (needed for RAN)?
 4. Which Dedicated cluster size should we order? The quickstart documents 8+ vCPU and 32+ GB RAM for Network, with no combined RAN figure.
@@ -102,9 +100,7 @@ When changing the guide or deployment:
 | --- | --- |
 | Order warns that Argo CD cannot deploy the repository | The warning includes the chart's message: no model configured, Shared cluster, or only one RAN URL. Also check the URL, revision, and path. |
 | Dashboards never appear | `oc logs -n adnr-installer job/adnr-installer` |
-| `replaced Llama Stack with OGX` | The cluster runs OpenShift AI 3.6 or later. Use 3.4 or 3.5. |
 | `No default storage class` | Mark a storage class as default, then sync again |
-| `LlamaStackDistribution CRD not found` | OpenShift AI is missing or not ready. Fix it, then sync the `field-content` Application again. |
 | Helm times out | Pod status and events in `hub`; a pending volume claim or insufficient capacity |
 | Incidents have no diagnosis | `oc logs -n hub deployment/hub-agent-service`, and model access |
 | No Showroom guide | Order details warning, then the `antora-builder` container logs |

@@ -50,10 +50,8 @@ spec:
               value: {{ .Values.ran.detectUrl | quote }}
             - name: RAN_CLASSIFY_URL
               value: {{ .Values.ran.classifyUrl | quote }}
-            - name: ENABLE_LLAMA_STACK
-              value: {{ .Values.openshiftAI.enableLlamaStack | quote }}
-            - name: PREREQUISITE_TIMEOUT_SECONDS
-              value: {{ .Values.installer.prerequisiteTimeoutSeconds | quote }}
+            - name: APP_CLUSTER_RESOURCE_PREFIX
+              value: {{ .Values.app.clusterResourcePrefix | quote }}
             - name: OC_URL
               value: {{ .Values.installer.oc.url | quote }}
             - name: OC_SHA256

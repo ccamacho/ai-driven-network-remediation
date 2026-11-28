@@ -50,32 +50,6 @@ current-context: in-cluster
 EOF
 
 # ── Prerequisites ─────────────────────────────────────────────────
-# OpenShift AI 3.6 replaced the Llama Stack operator with OGX, which the
-# quickstart's charts do not support. Waiting would never succeed there.
-llama_stack_replaced() {
-  oc explain datasciencecluster.spec.components.ogx >/dev/null 2>&1 &&
-    ! oc explain datasciencecluster.spec.components.llamastackoperator >/dev/null 2>&1
-}
-
-log "Waiting for the OpenShift AI Llama Stack API"
-deadline=$((SECONDS + PREREQUISITE_TIMEOUT_SECONDS))
-until oc get crd llamastackdistributions.llamastack.io >/dev/null 2>&1; do
-  if llama_stack_replaced; then
-    fail "This OpenShift AI version replaced Llama Stack with OGX (3.6 or later). The quickstart needs LlamaStackDistribution: use OpenShift AI 3.4 or 3.5."
-  fi
-  if [[ "${ENABLE_LLAMA_STACK}" == "true" ]]; then
-    for dsc in $(oc get datasciencecluster -o name 2>/dev/null || true); do
-      oc patch "${dsc}" --type=merge \
-        -p '{"spec":{"components":{"llamastackoperator":{"managementState":"Managed"}}}}' ||
-        echo "WARN: could not patch ${dsc}; will retry"
-    done
-  fi
-  if ((SECONDS >= deadline)); then
-    fail "LlamaStackDistribution CRD not found. Install the Red Hat OpenShift AI operator and create a DataScienceCluster, then sync the field-content Application again."
-  fi
-  sleep 20
-done
-
 # Most volumes use the default storage class. The Kafka chart hardcodes
 # gp3-csi, so always pass it a class that exists on this cluster.
 default_storage_class=$(oc get storageclass -o jsonpath='{range .items[?(@.metadata.annotations.storageclass\.kubernetes\.io/is-default-class=="true")]}{.metadata.name}{"\n"}{end}' | head -n 1)
@@ -124,6 +98,7 @@ export ENABLE_CPU_DEMO=false
 export ENABLE_LOKISTACK=false
 export GITOPS_REPO_URL="${REPO_URL}"
 export GITOPS_REVISION="${REPO_REVISION}"
+export CLUSTER_RESOURCE_PREFIX="${APP_CLUSTER_RESOURCE_PREFIX}"
 # Empty keeps the Makefile defaults.
 if [[ -n "${APP_IMAGE_REGISTRY}" ]]; then export REGISTRY="${APP_IMAGE_REGISTRY}"; fi
 if [[ -n "${APP_IMAGE_VERSION}" ]]; then export VERSION="${APP_IMAGE_VERSION}"; fi
@@ -131,7 +106,10 @@ if [[ -n "${APP_IMAGE_VERSION}" ]]; then export VERSION="${APP_IMAGE_VERSION}"; 
 # The S4 Route would publish the object store, which holds the runbooks, behind
 # the chart's default password. The external Kafka Route only serves log
 # forwarding, which is disabled. Services inside the cluster need neither.
-export HELM_EXTRA_ARGS="--set s4.route.enabled=false --set kafka.kafka.externalRoute.enabled=false --set-string kafka.kafka.storage.storageClass=${kafka_storage_class}"
+# Llama Stack runs as a plain Deployment, so no operator or OpenShift AI is
+# needed (OpenShift AI 3.6 dropped the operator). fullnameOverride keeps the
+# Service name the application expects.
+export HELM_EXTRA_ARGS="--set llama-stack.managedByOperator=false --set llama-stack.fullnameOverride=llamastack-service --set s4.route.enabled=false --set kafka.kafka.externalRoute.enabled=false --set-string kafka.kafka.storage.storageClass=${kafka_storage_class}"
 
 # An attempt killed mid-operation (Job deadline, eviction) leaves its Helm
 # release pending, and every later upgrade then fails with "another operation is

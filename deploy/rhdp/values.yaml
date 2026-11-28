@@ -46,6 +46,8 @@ app:
   # Require an OpenShift login on the dashboards. Their demo buttons trigger
   # workflows, so keep this on for RHDP.
   frontendAuth: true
+  # Optional prefix for cluster-scoped RBAC names, for shared clusters.
+  clusterResourcePrefix: ""
   # Storage class for Kafka. Empty uses the cluster's default class.
   kafkaStorageClass: ""
   # Application image registry and tag. Empty keeps the Makefile defaults.
@@ -53,10 +55,6 @@ app:
   # at a tag that is never overwritten.
   imageRegistry: ""
   imageVersion: ""
-
-openshiftAI:
-  # Set the DataScienceCluster llamastackoperator component to Managed.
-  enableLlamaStack: true
 
 # ── Installer Job ──────────────────────────────────────────────────
 installer:
@@ -69,11 +67,7 @@ installer:
   helm:
     url: https://get.helm.sh/helm-v3.17.3-linux-amd64.tar.gz
     sha256: ee88b3c851ae6466a3de507f7be73fe94d54cbf2987cbaa3d1a3832ea331f2cd
-  # How long to wait for the OpenShift AI operator to provide Llama Stack.
-  prerequisiteTimeoutSeconds: 1800
-  # Limit for the whole Job, shared by all attempts. The default leaves room for
-  # three attempts that each use the full prerequisite wait. It must exceed
-  # prerequisiteTimeoutSeconds by at least 1800 so the deployment can finish.
-  activeDeadlineSeconds: 7200
+  # Limit for the whole Job, shared by all attempts.
+  activeDeadlineSeconds: 5400
   # Retries after the first attempt.
   backoffLimit: 2
